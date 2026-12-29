@@ -40,6 +40,32 @@
   --shadow-md: 0 4px 6px rgba(15, 23, 42, 0.08);
 }
 
+/* Cabin Night Mode (기내 야간 비행용 미드나잇 네이비 다크 테마) */
+.dark {
+  --color-background: #060d1f;
+  --color-foreground: #f1f5f9;
+  --color-heading: #93c5fd;
+  --color-card: #0e182e;
+  --color-card-foreground: #f1f5f9;
+  --color-muted: #16223d;
+  --color-muted-foreground: #94a3b8;
+  --color-border: #1e3256;
+  --color-border-subtle: #192a48;
+  --color-ring: #5ac2e7;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.region-cluster {
+  background-color: var(--cluster-bg);
+  border-color: var(--cluster-border);
+}
+
+.dark .region-cluster {
+  background-color: var(--cluster-bg-dark);
+  border-color: var(--cluster-border-dark);
+}
+
 @layer base {
   html {
     font-family:
@@ -73,7 +99,7 @@
 }
 
 .focus-ring {
-  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-1;
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] dark:focus-visible:ring-[#5AC2E7] focus-visible:ring-offset-1 dark:focus-visible:ring-offset-[#060D1F];
 }
 
 .scrollbar-thin {

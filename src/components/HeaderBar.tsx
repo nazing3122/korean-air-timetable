@@ -9,11 +9,13 @@ import {
   FileDown,
   LayoutGrid,
   Loader2,
+  Moon,
   Printer,
   RotateCcw,
   Rows3,
   Search,
   Sparkles,
+  Sun,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -46,6 +48,7 @@ interface HeaderBarProps {
   viewMode: BoardViewMode;
   exportingPdfMode: PdfExportMode | null;
   isOffline?: boolean;
+  isDark: boolean;
   stats: {
     regionCount: number;
     cityCount: number;
@@ -55,6 +58,7 @@ interface HeaderBarProps {
   onMonthChange: (month: string) => void;
   onFilterChange: (patch: Partial<FilterState>) => void;
   onViewModeChange: (mode: BoardViewMode) => void;
+  onToggleDark: () => void;
   onResetFilters: () => void;
   onDownloadPdf: (mode: PdfExportMode) => void;
   onPrint: () => void;
@@ -70,10 +74,12 @@ export function HeaderBar({
   viewMode,
   exportingPdfMode,
   isOffline = false,
+  isDark,
   stats,
   onMonthChange,
   onFilterChange,
   onViewModeChange,
+  onToggleDark,
   onResetFilters,
   onDownloadPdf,
   onPrint,
@@ -112,7 +118,7 @@ export function HeaderBar({
   return (
     <header className="sticky top-0 z-30 shadow-sm no-print">
       {/* Slim Crew-Ops Masthead */}
-      <div className="bg-[#00256C] text-white border-b-2 border-[#5AC2E7]">
+      <div className="bg-[#00256C] dark:bg-[#051129] text-white border-b-2 border-[#5AC2E7]">
         <div className="max-w-[1920px] mx-auto px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
           {/* Brand + Fixed Title + Interactive Month Selector */}
           <div className="flex items-center gap-2.5 flex-wrap min-w-0">
@@ -334,6 +340,27 @@ export function HeaderBar({
               </button>
             </div>
 
+            {/* Night-Flight Dark Mode Toggle */}
+            <button
+              type="button"
+              onClick={onToggleDark}
+              aria-pressed={isDark}
+              aria-label={isDark ? '주간 모드로 전환' : '야간 다크 모드로 전환'}
+              title={isDark ? '주간 모드로 전환' : '기내 야간 다크 모드로 전환'}
+              className={`focus-ring inline-flex items-center gap-1 px-2 py-1 rounded border font-semibold text-[11px] transition-colors duration-150 whitespace-nowrap ${
+                isDark
+                  ? 'bg-[#5AC2E7]/20 hover:bg-[#5AC2E7]/30 text-[#9BE3FA] border-[#5AC2E7]/50'
+                  : 'bg-white/10 hover:bg-white/20 text-slate-100 border-white/20'
+              }`}
+            >
+              {isDark ? (
+                <Sun className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-[#9BE3FA] shrink-0" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">{isDark ? '주간' : '야간'}</span>
+            </button>
+
             {/* PWA App Install Button */}
             <InstallAppButton />
 
@@ -352,7 +379,7 @@ export function HeaderBar({
       </div>
 
       {/* Unified Compact Control Strip */}
-      <div className="bg-white/95 backdrop-blur border-b border-[var(--color-border)]">
+      <div className="bg-white/95 dark:bg-[#0B1426]/95 backdrop-blur border-b border-[var(--color-border)] transition-colors duration-150">
         <div className="max-w-[1920px] mx-auto px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
           {/* Region Filter Tabs */}
           <nav
@@ -365,16 +392,16 @@ export function HeaderBar({
               aria-pressed={filters.regionId === 'all'}
               className={`focus-ring shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11.5px] font-semibold transition-colors duration-150 whitespace-nowrap ${
                 filters.regionId === 'all'
-                  ? 'bg-[#00256C] text-white'
-                  : 'bg-[#E9EEF5] text-slate-700 hover:bg-[#DBEAFE]'
+                  ? 'bg-[#00256C] dark:bg-[#5AC2E7] text-white dark:text-[#041029]'
+                  : 'bg-[#E9EEF5] dark:bg-[#13203B] text-slate-700 dark:text-slate-200 hover:bg-[#DBEAFE] dark:hover:bg-[#1B2D52]'
               }`}
             >
               <span>전체</span>
               <span
                 className={`text-[10px] px-1 rounded-full tabular-nums ${
                   filters.regionId === 'all'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-white text-slate-600'
+                    ? 'bg-white/20 dark:bg-[#041029]/15 text-white dark:text-[#041029]'
+                    : 'bg-white dark:bg-[#0B1426] text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {allRegions.reduce((acc, r) => acc + r.cities.length, 0)}
@@ -392,7 +419,7 @@ export function HeaderBar({
                   className={`focus-ring shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11.5px] font-semibold transition-colors duration-150 border whitespace-nowrap ${
                     isActive
                       ? 'text-white border-transparent'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#1E3A8A]/40 hover:bg-[#EFF6FF]'
+                      : 'bg-white dark:bg-[#111C33] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#233860] hover:border-[#1E3A8A]/40 dark:hover:border-[#5AC2E7]/50 hover:bg-[#EFF6FF] dark:hover:bg-[#192949]'
                   }`}
                   style={isActive ? { backgroundColor: region.color } : undefined}
                 >
@@ -408,7 +435,7 @@ export function HeaderBar({
                     className={`text-[10px] px-1 rounded-full tabular-nums ${
                       isActive
                         ? 'bg-black/20 text-white'
-                        : 'bg-[#E9EEF5] text-slate-600'
+                        : 'bg-[#E9EEF5] dark:bg-[#1D2F52] text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     {region.cities.length}
@@ -433,14 +460,14 @@ export function HeaderBar({
                 onChange={(e) => onFilterChange({ query: e.target.value })}
                 placeholder="도시, 공항(CDG), 편명(KE901)  [/]"
                 aria-label="도시명, 공항코드, 편명 검색"
-                className="w-full pl-7 pr-7 py-1 text-[11.5px] bg-[#F8FAFC] border border-slate-300 rounded text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/20 transition-colors duration-150"
+                className="w-full pl-7 pr-7 py-1 text-[11.5px] bg-[#F8FAFC] dark:bg-[#111C33] border border-slate-300 dark:border-[#263E68] rounded text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#152442] focus:border-[#1E3A8A] dark:focus:border-[#5AC2E7] focus:ring-2 focus:ring-[#1E3A8A]/20 dark:focus:ring-[#5AC2E7]/25 transition-colors duration-150"
               />
               {filters.query && (
                 <button
                   type="button"
                   onClick={() => onFilterChange({ query: '' })}
                   aria-label="검색어 지우기"
-                  className="focus-ring absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5 rounded"
+                  className="focus-ring absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white p-0.5 rounded"
                 >
                   <X className="w-3 h-3" aria-hidden="true" />
                 </button>
@@ -454,8 +481,8 @@ export function HeaderBar({
               aria-pressed={filters.onlyToday}
               className={`focus-ring inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border transition-colors duration-150 whitespace-nowrap ${
                 filters.onlyToday
-                  ? 'bg-[#00256C] text-white border-[#00256C]'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-[#00256C]/40 hover:bg-[#EFF6FF]'
+                  ? 'bg-[#00256C] dark:bg-[#5AC2E7] text-white dark:text-[#041029] border-[#00256C] dark:border-[#5AC2E7]'
+                  : 'bg-white dark:bg-[#111C33] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#233860] hover:border-[#00256C]/40 dark:hover:border-[#5AC2E7]/50 hover:bg-[#EFF6FF] dark:hover:bg-[#192949]'
               }`}
             >
               <CalendarCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -469,7 +496,7 @@ export function HeaderBar({
               className={`focus-ring inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border transition-colors duration-150 whitespace-nowrap ${
                 filters.onlyDaily
                   ? 'bg-[#1E8BB5] text-white border-[#1E8BB5]'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-[#1E8BB5]/40 hover:bg-[#EFF6FF]'
+                  : 'bg-white dark:bg-[#111C33] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#233860] hover:border-[#1E8BB5]/40 dark:hover:border-[#5AC2E7]/50 hover:bg-[#EFF6FF] dark:hover:bg-[#192949]'
               }`}
             >
               <CalendarDays className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -487,7 +514,7 @@ export function HeaderBar({
               className={`focus-ring inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border transition-colors duration-150 whitespace-nowrap ${
                 filters.onlyChangedOrNew
                   ? 'bg-[#EA580C] text-white border-[#EA580C]'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-[#EA580C]/50 hover:bg-[#FFF7ED]'
+                  : 'bg-white dark:bg-[#111C33] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#233860] hover:border-[#EA580C]/50 hover:bg-[#FFF7ED] dark:hover:bg-[#2A1B12]'
               }`}
             >
               <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -498,7 +525,7 @@ export function HeaderBar({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="focus-ring inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold text-slate-600 hover:text-[#00256C] hover:bg-[#E9EEF5] transition-colors duration-150 whitespace-nowrap"
+                className="focus-ring inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-[#00256C] dark:hover:text-[#5AC2E7] hover:bg-[#E9EEF5] dark:hover:bg-[#192949] transition-colors duration-150 whitespace-nowrap"
               >
                 <RotateCcw className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>초기화</span>

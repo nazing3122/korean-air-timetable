@@ -45,6 +45,10 @@ export function App() {
   const [isOffline, setIsOffline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? !navigator.onLine : false
   );
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem('ke-timetable-theme') === 'dark';
+  });
   const [toast, setToast] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -79,6 +83,22 @@ export function App() {
   useEffect(() => {
     void loadTimetable();
   }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+    try {
+      window.localStorage.setItem(
+        'ke-timetable-theme',
+        isDark ? 'dark' : 'light'
+      );
+    } catch {
+      // ignore storage restrictions
+    }
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', isDark ? '#051129' : '#00256C');
+    }
+  }, [isDark]);
 
   useEffect(() => {
     const handleOnline = () => setIsOffline(false);
@@ -206,8 +226,11 @@ export function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--color-background)] text-[#00256C] gap-3">
-        <KoreanAirLogo variant="dark" className="w-11 h-11 animate-pulse" />
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--color-background)] text-[#00256C] dark:text-[#9BE3FA] gap-3">
+        <KoreanAirLogo
+          variant={isDark ? 'light' : 'dark'}
+          className="w-11 h-11 animate-pulse"
+        />
         <p className="text-sm font-semibold">
           대한항공 타임테이블 데이터를 불러오는 중...
         </p>
@@ -218,15 +241,15 @@ export function App() {
   if (error || !data) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--color-background)] p-4">
-        <div className="bg-white rounded-xl border border-[var(--color-border)] shadow-sm p-6 max-w-md w-full text-center space-y-3">
+        <div className="bg-white dark:bg-[#0E182E] rounded-xl border border-[var(--color-border)] shadow-sm p-6 max-w-md w-full text-center space-y-3">
           <AlertTriangle
             className="w-9 h-9 text-[#EA580C] mx-auto"
             aria-hidden="true"
           />
-          <h1 className="text-base font-bold text-slate-900">
+          <h1 className="text-base font-bold text-slate-900 dark:text-slate-100">
             타임테이블 데이터를 불러올 수 없습니다
           </h1>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-600 dark:text-slate-300">
             <code>public/data/timetable.json</code> 파일을 확인해 주세요. (
             {error ?? '알 수 없는 오류'})
           </p>
@@ -278,10 +301,12 @@ export function App() {
         viewMode={viewMode}
         exportingPdfMode={exportingPdfMode}
         isOffline={isOffline}
+        isDark={isDark}
         stats={stats}
         onMonthChange={setSelectedMonth}
         onFilterChange={handleFilterChange}
         onViewModeChange={setViewMode}
+        onToggleDark={() => setIsDark((prev) => !prev)}
         onResetFilters={handleResetFilters}
         onDownloadPdf={(mode) => void handleDownloadPdf(mode)}
         onPrint={handlePrint}
@@ -290,7 +315,7 @@ export function App() {
       {/* Main Regional Cluster Board */}
       <main className="flex-1 max-w-[1920px] w-full mx-auto px-3 py-2.5 print:p-0 print:max-w-none">
         {isProvisional && (
-          <div className="mb-2.5 px-3 py-1.5 rounded-lg bg-[#E8F7FC] border border-[#5AC2E7]/60 text-[#00256C] text-xs font-medium flex items-center justify-between gap-2 no-print">
+          <div className="mb-2.5 px-3 py-1.5 rounded-lg bg-[#E8F7FC] dark:bg-[#0D2542] border border-[#5AC2E7]/60 dark:border-[#5AC2E7]/35 text-[#00256C] dark:text-[#BAE6FD] text-xs font-medium flex items-center justify-between gap-2 no-print">
             <span>
               <strong>{formatMonthLabel(selectedMonth)}</strong> (
               {getSeasonLabel(getSeasonForMonth(selectedMonth))}) 공식 정기운항
@@ -301,13 +326,13 @@ export function App() {
         )}
 
         {filteredRegions.length === 0 ? (
-          <div className="bg-white rounded-xl border border-[var(--color-border)] shadow-sm py-14 px-4 text-center space-y-3">
+          <div className="bg-white dark:bg-[#0E182E] rounded-xl border border-[var(--color-border)] shadow-sm py-14 px-4 text-center space-y-3">
             <SearchX
               className="w-9 h-9 text-slate-400 mx-auto"
               aria-hidden="true"
             />
             <div className="space-y-1">
-              <p className="text-sm font-bold text-slate-900">
+              <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 조건에 일치하는 운항편이 없습니다
               </p>
               <p className="text-xs text-[var(--color-muted-foreground)]">

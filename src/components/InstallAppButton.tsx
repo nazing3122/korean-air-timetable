@@ -90,20 +90,21 @@ export function InstallAppButton() {
           onClick={() => setShowGuideModal(false)}
         >
           <div
-            className="bg-white text-slate-900 rounded-2xl border border-[#BFDBFE] shadow-xl max-w-sm w-full p-5 space-y-4"
+            className="bg-white dark:bg-[#0E182E] text-slate-900 dark:text-slate-100 rounded-2xl border border-[#BFDBFE] dark:border-[#233860] shadow-xl max-w-sm w-full p-5 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <KoreanAirLogo variant="dark" className="w-9 h-9 shrink-0" />
+                <KoreanAirLogo variant="dark" className="w-9 h-9 shrink-0 dark:hidden" />
+                <KoreanAirLogo variant="light" className="w-9 h-9 shrink-0 hidden dark:block" />
                 <div>
                   <h2
                     id="pwa-install-title"
-                    className="text-sm font-bold text-[#00256C]"
+                    className="text-sm font-bold text-[#00256C] dark:text-[#9BE3FA]"
                   >
                     대한항공 타임테이블 앱 설치
                   </h2>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     기내 비행기 모드에서도 오프라인으로 조회 가능
                   </p>
                 </div>
@@ -112,21 +113,21 @@ export function InstallAppButton() {
                 type="button"
                 onClick={() => setShowGuideModal(false)}
                 aria-label="닫기"
-                className="focus-ring p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                className="focus-ring p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#192949]"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             {ios ? (
-              <ol className="space-y-2.5 text-xs text-slate-700 bg-[#EFF6FF] rounded-xl p-3.5 border border-[#BFDBFE]">
+              <ol className="space-y-2.5 text-xs text-slate-700 dark:text-slate-200 bg-[#EFF6FF] dark:bg-[#13203B] rounded-xl p-3.5 border border-[#BFDBFE] dark:border-[#233860]">
                 <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#00256C] text-white font-bold text-[10.5px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-[#00256C] dark:bg-[#5AC2E7] text-white dark:text-[#041029] font-bold text-[10.5px] flex items-center justify-center shrink-0 mt-0.5">
                     1
                   </span>
                   <span>
                     Safari 하단의{' '}
-                    <strong className="inline-flex items-center gap-0.5 text-[#00256C]">
+                    <strong className="inline-flex items-center gap-0.5 text-[#00256C] dark:text-[#9BE3FA]">
                       공유 버튼
                       <Share className="w-3 h-3" aria-hidden="true" />
                     </strong>
@@ -134,34 +135,34 @@ export function InstallAppButton() {
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#00256C] text-white font-bold text-[10.5px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-[#00256C] dark:bg-[#5AC2E7] text-white dark:text-[#041029] font-bold text-[10.5px] flex items-center justify-center shrink-0 mt-0.5">
                     2
                   </span>
                   <span>
                     메뉴를 올려{' '}
-                    <strong className="text-[#00256C]">홈 화면에 추가</strong> →{' '}
+                    <strong className="text-[#00256C] dark:text-[#9BE3FA]">홈 화면에 추가</strong> →{' '}
                     <strong>추가</strong>를 누르면 앱으로 설치됩니다!
                   </span>
                 </li>
               </ol>
             ) : (
-              <ol className="space-y-2.5 text-xs text-slate-700 bg-[#EFF6FF] rounded-xl p-3.5 border border-[#BFDBFE]">
+              <ol className="space-y-2.5 text-xs text-slate-700 dark:text-slate-200 bg-[#EFF6FF] dark:bg-[#13203B] rounded-xl p-3.5 border border-[#BFDBFE] dark:border-[#233860]">
                 <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#00256C] text-white font-bold text-[10.5px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-[#00256C] dark:bg-[#5AC2E7] text-white dark:text-[#041029] font-bold text-[10.5px] flex items-center justify-center shrink-0 mt-0.5">
                     1
                   </span>
                   <span>
                     브라우저 주소창 오른쪽의{' '}
-                    <strong className="text-[#00256C]">앱 설치 아이콘</strong>{' '}
+                    <strong className="text-[#00256C] dark:text-[#9BE3FA]">앱 설치 아이콘</strong>{' '}
                     또는 우측 상단 메뉴(<strong>⋮</strong>)를 누르세요.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#00256C] text-white font-bold text-[10.5px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-[#00256C] dark:bg-[#5AC2E7] text-white dark:text-[#041029] font-bold text-[10.5px] flex items-center justify-center shrink-0 mt-0.5">
                     2
                   </span>
                   <span>
-                    <strong className="text-[#00256C]">
+                    <strong className="text-[#00256C] dark:text-[#9BE3FA]">
                       앱 설치 / 홈 화면에 추가
                     </strong>
                     를 선택하면 독립 앱으로 설치됩니다!
@@ -173,7 +174,7 @@ export function InstallAppButton() {
             <button
               type="button"
               onClick={() => setShowGuideModal(false)}
-              className="focus-ring w-full py-2 rounded-lg bg-[#00256C] hover:bg-[#1E3A8A] text-white font-bold text-xs transition-colors duration-150"
+              className="focus-ring w-full py-2 rounded-lg bg-[#00256C] dark:bg-[#5AC2E7] hover:bg-[#1E3A8A] dark:hover:bg-[#47b3da] text-white dark:text-[#041029] font-bold text-xs transition-colors duration-150"
             >
               확인
             </button>

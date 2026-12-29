@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { DayOfWeek, RegionSchedule } from '../types/timetable';
 import { CityCard } from './CityCard';
 import { RegionBadgeArt } from './RegionBadgeArt';
@@ -42,10 +43,14 @@ export function RegionClusterBox({
     <section
       aria-label={region.name}
       className="region-cluster rounded-2xl border-[1.5px] p-2 flex flex-col gap-1.5 transition-colors duration-150"
-      style={{
-        backgroundColor: hexToRgba(region.color, 0.055),
-        borderColor: hexToRgba(region.color, 0.38),
-      }}
+      style={
+        {
+          '--cluster-bg': hexToRgba(region.color, 0.055),
+          '--cluster-bg-dark': hexToRgba(region.color, 0.16),
+          '--cluster-border': hexToRgba(region.color, 0.38),
+          '--cluster-border-dark': hexToRgba(region.color, 0.55),
+        } as CSSProperties
+      }
     >
       {/* Region Cluster Header Pill */}
       <div className="flex items-center justify-between gap-2 px-0.5">
@@ -81,21 +86,25 @@ export function RegionClusterBox({
 
           {/* City IATA Quick Summary */}
           <div className="hidden sm:flex items-center gap-1 overflow-hidden min-w-0">
-            <span className="text-[10px] font-mono font-semibold text-slate-500 truncate">
+            <span className="text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400 truncate">
               {region.cities.map((c) => c.airport_code).join(' · ')}
             </span>
           </div>
         </div>
 
         <span
-          className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 tabular-nums border whitespace-nowrap"
+          className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 tabular-nums border whitespace-nowrap bg-white dark:bg-[#0E182E] dark:text-slate-100"
           style={{
-            color: region.color,
-            backgroundColor: '#ffffff',
-            borderColor: hexToRgba(region.color, 0.3),
+            color: undefined,
+            borderColor: hexToRgba(region.color, 0.4),
           }}
         >
-          {region.cities.length}도시 · {totalFlights}편
+          <span className="dark:hidden" style={{ color: region.color }}>
+            {region.cities.length}도시 · {totalFlights}편
+          </span>
+          <span className="hidden dark:inline text-slate-200">
+            {region.cities.length}도시 · {totalFlights}편
+          </span>
         </span>
       </div>
 

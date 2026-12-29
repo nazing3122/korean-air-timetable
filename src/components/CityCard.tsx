@@ -52,7 +52,7 @@ function DayBadgeCell({
   if (flight.is_daily) {
     return (
       <span
-        className={`inline-flex items-center justify-center rounded font-bold bg-[#E8F7FC] text-[#00256C] border border-[#5AC2E7]/50 leading-none whitespace-nowrap ${
+        className={`inline-flex items-center justify-center rounded font-bold bg-[#E8F7FC] dark:bg-[#0D2A4A] text-[#00256C] dark:text-[#7DD3FC] border border-[#5AC2E7]/50 dark:border-[#38BDF8]/35 leading-none whitespace-nowrap ${
           compact ? 'px-1.5 py-[2px] text-[9.5px]' : 'px-2 py-0.5 text-[10.5px]'
         }`}
       >
@@ -74,8 +74,8 @@ function DayBadgeCell({
                 : 'w-[17px] h-[17px] text-[10px]'
             } ${
               isToday
-                ? 'bg-[#00256C] text-white'
-                : 'bg-[#E9EEF5] text-slate-700 border border-slate-200/90'
+                ? 'bg-[#00256C] dark:bg-[#5AC2E7] text-white dark:text-[#041029]'
+                : 'bg-[#E9EEF5] dark:bg-[#192847] text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-[#2A4069]'
             }`}
           >
             {day}
@@ -99,15 +99,15 @@ export function CityCard({
 
   return (
     <article
-      className={`city-card bg-white rounded-md border border-[var(--color-border)] overflow-hidden flex flex-col ${
+      className={`city-card bg-white dark:bg-[#0E182E] rounded-md border border-[var(--color-border)] overflow-hidden flex flex-col ${
         forPdf
           ? ''
-          : 'shadow-[var(--shadow-sm)] hover:border-[#1E3A8A]/60 transition-colors duration-150'
+          : 'shadow-[var(--shadow-sm)] hover:border-[#1E3A8A]/60 dark:hover:border-[#5AC2E7]/60 transition-colors duration-150'
       }`}
     >
       {/* City Card Header */}
       <div
-        className={`flex items-center justify-between gap-1.5 border-b border-[var(--color-border-subtle)] bg-[#F8FAFC] ${
+        className={`flex items-center justify-between gap-1.5 border-b border-[var(--color-border-subtle)] bg-[#F8FAFC] dark:bg-[#13203B] ${
           compact ? 'px-2 py-[3px]' : 'px-2.5 py-1.5'
         }`}
         style={{ borderLeft: `3px solid ${regionColor}` }}
@@ -118,7 +118,7 @@ export function CityCard({
             size={compact ? 'sm' : 'md'}
           />
           <h3
-            className={`font-bold text-slate-900 truncate leading-tight ${
+            className={`font-bold text-slate-900 dark:text-slate-100 truncate leading-tight ${
               compact ? 'text-[12px]' : 'text-[13.5px]'
             }`}
           >
@@ -160,9 +160,9 @@ export function CityCard({
           }`}
         >
           <thead>
-            <tr className="bg-[#F1F5F9]/80 text-[var(--color-muted-foreground)] border-b border-slate-200/80 text-[9.5px] font-semibold">
+            <tr className="bg-[#F1F5F9]/80 dark:bg-[#101B32] text-[var(--color-muted-foreground)] border-b border-slate-200/80 dark:border-[#1E3256] text-[9.5px] font-semibold">
               <th
-                className={`text-left font-semibold border-r border-slate-200/70 ${
+                className={`text-left font-semibold border-r border-slate-200/70 dark:border-[#1E3256] ${
                   compact ? 'py-[2px] pl-2 pr-1.5' : 'py-1 pl-2.5 pr-2'
                 }`}
               >
@@ -197,18 +197,18 @@ export function CityCard({
                 const isFirstInGroup = flightIdx === 0;
                 const rowBorderClass =
                   groupIdx > 0 && isFirstInGroup
-                    ? 'border-t border-t-slate-300'
+                    ? 'border-t border-t-slate-300 dark:border-t-[#2A426E]'
                     : flightIdx > 0
-                      ? 'border-t border-t-slate-100'
+                      ? 'border-t border-t-slate-100 dark:border-t-[#172540]'
                       : '';
 
                 const cellBg = flight.is_new
-                  ? 'bg-[#EFF6FF]'
+                  ? 'bg-[#EFF6FF] dark:bg-[#0F2444]'
                   : flight.change_note
-                    ? 'bg-[#FFF7ED]'
+                    ? 'bg-[#FFF7ED] dark:bg-[#291B12]'
                     : forPdf
                       ? 'bg-white'
-                      : 'group-hover/row:bg-[#F8FAFC]';
+                      : 'group-hover/row:bg-[#F8FAFC] dark:group-hover/row:bg-[#152442]';
 
                 const cellPy = compact ? 'py-[2.5px]' : 'py-1.5';
 
@@ -221,12 +221,12 @@ export function CityCard({
                     {isFirstInGroup && (
                       <td
                         rowSpan={group.flights.length}
-                        className={`align-middle whitespace-nowrap border-r border-slate-200/80 ${
+                        className={`align-middle whitespace-nowrap border-r border-slate-200/80 dark:border-[#1E3256] ${
                           compact ? 'pl-2 pr-1.5 py-1' : 'pl-2.5 pr-2 py-1.5'
                         } ${
                           group.isOutbound
-                            ? 'bg-[#F8FAFC]'
-                            : 'bg-slate-50/50'
+                            ? 'bg-[#F8FAFC] dark:bg-[#111E37]'
+                            : 'bg-slate-50/50 dark:bg-[#0B1528]'
                         }`}
                       >
                         <span
@@ -234,8 +234,8 @@ export function CityCard({
                             compact ? 'text-[10px]' : 'text-[11px]'
                           } ${
                             group.isOutbound
-                              ? 'text-[#00256C]'
-                              : 'text-slate-500'
+                              ? 'text-[#00256C] dark:text-[#7DD3FC]'
+                              : 'text-slate-500 dark:text-slate-400'
                           }`}
                         >
                           {group.route}
@@ -251,7 +251,7 @@ export function CityCard({
                     >
                       <div className="inline-flex items-center gap-1">
                         <span
-                          className={`font-mono font-bold text-[#00256C] ${
+                          className={`font-mono font-bold text-[#00256C] dark:text-[#93C5FD] ${
                             compact ? 'text-[10.5px]' : 'text-[11.5px]'
                           }`}
                         >
@@ -271,10 +271,10 @@ export function CityCard({
                             className="relative group inline-flex items-center cursor-help"
                           >
                             <AlertCircle
-                              className="w-3 h-3 text-[#EA580C] shrink-0"
+                              className="w-3 h-3 text-[#EA580C] dark:text-[#FB923C] shrink-0"
                               aria-hidden="true"
                             />
-                            <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-1/2 -translate-x-1/2 bottom-full mb-1 z-40 whitespace-nowrap rounded bg-slate-900 text-white text-[10px] font-medium px-2 py-1 shadow-lg no-print">
+                            <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-1/2 -translate-x-1/2 bottom-full mb-1 z-40 whitespace-nowrap rounded bg-slate-900 dark:bg-slate-800 text-white text-[10px] font-medium px-2 py-1 shadow-lg border border-white/10 no-print">
                               {flight.change_note}
                             </span>
                           </span>
@@ -284,15 +284,15 @@ export function CityCard({
 
                     {/* Dep - Arr Time */}
                     <td
-                      className={`${cellPy} px-1 text-center whitespace-nowrap font-mono text-slate-900 transition-colors duration-150 ${cellBg} ${
+                      className={`${cellPy} px-1 text-center whitespace-nowrap font-mono text-slate-900 dark:text-slate-100 transition-colors duration-150 ${cellBg} ${
                         compact ? 'text-[10.5px]' : 'text-[11.5px]'
                       }`}
                     >
                       <span className="font-semibold">{flight.dep_time}</span>
-                      <span className="text-slate-400 mx-[1px]">-</span>
+                      <span className="text-slate-400 dark:text-slate-500 mx-[1px]">-</span>
                       <span className="font-semibold">{flight.arr_time}</span>
                       {flight.day_offset !== 0 && (
-                        <sup className="ml-[1px] text-[8.5px] font-extrabold text-[#DC2626]">
+                        <sup className="ml-[1px] text-[8.5px] font-extrabold text-[#DC2626] dark:text-[#FB7185]">
                           {flight.day_offset > 0
                             ? `+${flight.day_offset}`
                             : flight.day_offset}
