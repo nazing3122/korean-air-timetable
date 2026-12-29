@@ -856,7 +856,8 @@ export async function exportTimetableToVectorPdf(
     pageGroups.push(smallAcc);
   }
 
-  // 큰 권역(예: 중국 28도시)이 A4 1장에 넘칠 경우 깔끔하게 2장으로 분할
+  // 큰 권역(예: 중국 28도시)이 A4 1장에 넘칠 경우 모든 페이지가 A4 높이에
+  // 100% 들어가도록 필요한 장수(2장 이상)로 자동 균등 분할
   interface RenderPage {
     title: string;
     regions: RegionSchedule[];
@@ -866,22 +867,31 @@ export async function exportTimetableToVectorPdf(
   for (const group of pageGroups) {
     if (group.length === 1) {
       const reg = group[0];
-      const cols = reg.cities.length >= 16 ? 4 : reg.cities.length >= 9 ? 4 : 3;
-      const m = reg.cities.length >= 16 ? COMPACT_METRICS : COMFORT_METRICS;
+      const cols = reg.cities.length >= 13 ? 4 : reg.cities.length >= 6 ? 3 : 2;
+      const m = reg.cities.length >= 15 ? COMPACT_METRICS : COMFORT_METRICS;
       const { totalH } = measureRegionClusterHeight(reg, cols, m, pad, gapY);
 
-      if (totalH <= usableBodyH + 4) {
+      if (totalH <= usableBodyH) {
         finalPages.push({ title: reg.name, regions: [reg] });
       } else {
-        // 도시를 절반씩 2페이지로 분할해 모든 글자를 큼직하게 유지
-        const mid = Math.ceil(reg.cities.length / 2);
-        finalPages.push({
-          title: `${reg.name} (1/2)`,
-          regions: [{ ...reg, name: `${reg.name} (1/2)`, cities: reg.cities.slice(0, mid) }],
-        });
-        finalPages.push({
-          title: `${reg.name} (2/2)`,
-          regions: [{ ...reg, name: `${reg.name} (2/2)`, cities: reg.cities.slice(mid) }],
+        const pageCount = Math.max(2, Math.ceil(totalH / usableBodyH));
+        const chunkSize = Math.ceil(reg.cities.length / pageCount);
+        const chunks: CitySchedule[][] = [];
+        for (let i = 0; i < reg.cities.length; i += chunkSize) {
+          chunks.push(reg.cities.slice(i, i + chunkSize));
+        }
+        chunks.forEach((chunkCities, idx) => {
+          const suffix = `(${idx + 1}/${chunks.length})`;
+          finalPages.push({
+            title: `${reg.name} ${suffix}`,
+            regions: [
+              {
+                ...reg,
+                name: `${reg.name} ${suffix}`,
+                cities: chunkCities,
+              },
+            ],
+          });
         });
       }
     } else {
@@ -922,15 +932,28 @@ export async function exportTimetableToVectorPdf(
         gapY
       );
     } else {
-      // 소규모 권역들을 가로로 나란히 배치
-      const totalCities = page.regions.reduce((s, r) => s + r.cities.length, 0);
+      // 소규모 권역들을 내부 컬럼 수에 정확히 비례해 정규화(합계 = 1.00)하여
+      // 우측 잘림 없이 모든 카드가 동일한 폭으로 A4 안에 100% 들어가도록 배치
       const colGap = 3.0;
       const availW = contentW - colGap * (page.regions.length - 1);
+      const colSpecs = page.regions.map((reg) => {
+        const innerCols = reg.cities.length >= 4 ? 2 : 1;
+        return { reg, innerCols };
+      });
+      const totalInnerCols = colSpecs.reduce((s, item) => s + item.innerCols, 0);
+
       let cx = margin;
-      for (const reg of page.regions) {
-        const share = Math.max(0.22, reg.cities.length / Math.max(1, totalCities));
-        const boxW = availW * share;
-        const innerCols = reg.cities.length >= 4 && boxW > 120 ? 2 : 1;
+      for (const { reg, innerCols } of colSpecs) {
+        const boxW = availW * (innerCols / Math.max(1, totalInnerCols));
+        const { totalH } = measureRegionClusterHeight(
+          reg,
+          innerCols,
+          COMFORT_METRICS,
+          pad,
+          gapY
+        );
+        const metricsToUse =
+          totalH <= usableBodyH ? COMFORT_METRICS : COMPACT_METRICS;
         drawRegionCluster(
           doc,
           reg,
@@ -938,7 +961,7 @@ export async function exportTimetableToVectorPdf(
           startY,
           boxW,
           innerCols,
-          COMFORT_METRICS,
+          metricsToUse,
           pad,
           gapX,
           gapY
