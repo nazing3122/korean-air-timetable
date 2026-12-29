@@ -2,7 +2,7 @@
 // - timetable.json: Network-First (온라인 시 최신 데이터 즉시 반영, 비행기 모드 시 캐시 자동 제공)
 // - 앱 쉘/폰트/아이콘: Stale-While-Revalidate (오프라인에서도 앱 실행 및 벡터 PDF 생성 가능)
 
-const CACHE_NAME = 'ke-timetable-v1';
+const CACHE_NAME = 'ke-timetable-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',

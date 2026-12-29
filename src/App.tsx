@@ -207,7 +207,7 @@ export function App() {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--color-background)] text-[#00256C] gap-3">
-        <KoreanAirLogo className="w-11 h-11 animate-pulse" />
+        <KoreanAirLogo variant="dark" className="w-11 h-11 animate-pulse" />
         <p className="text-sm font-semibold">
           대한항공 타임테이블 데이터를 불러오는 중...
         </p>

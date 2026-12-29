@@ -95,7 +95,7 @@ export function InstallAppButton() {
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <KoreanAirLogo className="w-9 h-9 shrink-0" />
+                <KoreanAirLogo variant="dark" className="w-9 h-9 shrink-0" />
                 <div>
                   <h2
                     id="pwa-install-title"
