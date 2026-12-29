@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Korean Air">
+  <defs>
+    <clipPath id="ke-taegeuk-clip">
+      <circle cx="50" cy="50" r="44" />
+    </clipPath>
+  </defs>
+  <rect width="100" height="100" rx="22" fill="#00256C" />
+  <circle cx="50" cy="50" r="45.5" fill="#FFFFFF" />
+  <g clip-path="url(#ke-taegeuk-clip)" transform="rotate(-18 50 50)">
+    <!-- Lower / Right Navy Blue Half -->
+    <rect x="0" y="0" width="100" height="100" fill="#00256C" />
+    <!-- Upper Crimson Red Swirl -->
+    <path d="M 6 50 A 44 44 0 0 1 94 50 A 22 22 0 0 0 50 50 A 22 22 0 0 1 6 50 Z" fill="#CD2E3A" />
+    <!-- Iconic White Propeller S-Curve -->
+    <path
+      d="M 4 50 A 22 22 0 0 0 50 50 A 22 22 0 0 1 96 50"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-width="6.5"
+      stroke-linecap="round"
+    />
+  </g>
+</svg>

@@ -9,12 +9,12 @@ import {
   FileDown,
   LayoutGrid,
   Loader2,
-  Plane,
   Printer,
   RotateCcw,
   Rows3,
   Search,
   Sparkles,
+  WifiOff,
   X,
 } from 'lucide-react';
 import type {
@@ -30,6 +30,8 @@ import {
 } from '../utils/dateAndFilter';
 
 import type { PdfExportMode } from '../utils/exportVectorPdf';
+import { InstallAppButton } from './InstallAppButton';
+import { KoreanAirLogo } from './KoreanAirLogo';
 
 export type BoardViewMode = 'compact' | 'region';
 
@@ -42,6 +44,7 @@ interface HeaderBarProps {
   todayDay: DayOfWeek;
   viewMode: BoardViewMode;
   exportingPdfMode: PdfExportMode | null;
+  isOffline?: boolean;
   stats: {
     regionCount: number;
     cityCount: number;
@@ -65,6 +68,7 @@ export function HeaderBar({
   todayDay,
   viewMode,
   exportingPdfMode,
+  isOffline = false,
   stats,
   onMonthChange,
   onFilterChange,
@@ -111,12 +115,7 @@ export function HeaderBar({
         <div className="max-w-[1920px] mx-auto px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
           {/* Brand + Fixed Title + Interactive Month Selector */}
           <div className="flex items-center gap-2.5 flex-wrap min-w-0">
-            <div className="flex items-center justify-center w-7 h-7 rounded bg-white/10 ring-1 ring-white/20 shrink-0">
-              <Plane
-                className="w-4 h-4 text-[#5AC2E7] -rotate-12"
-                aria-hidden="true"
-              />
-            </div>
+            <KoreanAirLogo className="w-7 h-7 shrink-0 drop-shadow-sm" />
 
             <div className="flex items-center gap-2 flex-wrap min-w-0">
               <span className="hidden sm:inline text-[10px] font-bold tracking-[0.15em] text-[#5AC2E7] uppercase shrink-0">
@@ -125,6 +124,12 @@ export function HeaderBar({
               <h1 className="text-sm sm:text-[15.5px] font-bold tracking-tight leading-tight whitespace-nowrap">
                 대한항공 노선별 타임테이블
               </h1>
+              {isOffline && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 text-[10px] font-bold shrink-0">
+                  <WifiOff className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  오프라인
+                </span>
+              )}
 
               {/* Monthly Selector Control */}
               <div
@@ -323,6 +328,9 @@ export function HeaderBar({
                 </span>
               </button>
             </div>
+
+            {/* PWA App Install Button */}
+            <InstallAppButton />
 
             {/* Browser Print */}
             <button

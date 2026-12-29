@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
-  Plane,
   RefreshCw,
   SearchX,
 } from 'lucide-react';
 import { ChangeNotesFooter } from './components/ChangeNotesFooter';
 import { type BoardViewMode, HeaderBar } from './components/HeaderBar';
+import { KoreanAirLogo } from './components/KoreanAirLogo';
 import { RegionalClusterBoard } from './components/RegionalClusterBoard';
 import { RegionSection } from './components/RegionSection';
 import type { FilterState, TimetableData } from './types/timetable';
@@ -42,6 +42,9 @@ export function App() {
   const [viewMode, setViewMode] = useState<BoardViewMode>('compact');
   const [exportingPdfMode, setExportingPdfMode] =
     useState<PdfExportMode | null>(null);
+  const [isOffline, setIsOffline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
   const [toast, setToast] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -75,6 +78,17 @@ export function App() {
 
   useEffect(() => {
     void loadTimetable();
+  }, []);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
   }, []);
 
   useEffect(() => {
@@ -193,9 +207,7 @@ export function App() {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--color-background)] text-[#00256C] gap-3">
-        <div className="w-10 h-10 rounded-full bg-[#00256C] text-[#5AC2E7] flex items-center justify-center animate-pulse">
-          <Plane className="w-5 h-5" aria-hidden="true" />
-        </div>
+        <KoreanAirLogo className="w-11 h-11 animate-pulse" />
         <p className="text-sm font-semibold">
           대한항공 타임테이블 데이터를 불러오는 중...
         </p>
@@ -265,6 +277,7 @@ export function App() {
         todayDay={todayDay}
         viewMode={viewMode}
         exportingPdfMode={exportingPdfMode}
+        isOffline={isOffline}
         stats={stats}
         onMonthChange={setSelectedMonth}
         onFilterChange={handleFilterChange}
