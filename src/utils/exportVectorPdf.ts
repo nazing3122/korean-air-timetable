@@ -611,7 +611,9 @@ function drawFooter(
     margin,
     y
   );
-  doc.text(`${pageNum} / ${totalPages}`, pageW - margin, y, { align: 'right' });
+  doc.text(`만든이 : syeom  |  ${pageNum} / ${totalPages}`, pageW - margin, y, {
+    align: 'right',
+  });
 }
 
 interface RowSpec {

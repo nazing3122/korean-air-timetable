@@ -214,6 +214,10 @@ export function HeaderBar({
                 />
                 일 1회 자동 갱신 · {updatedFormatted}
               </span>
+
+              <span className="inline-flex items-center text-[10px] font-medium text-slate-300/90 tracking-wide px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 shrink-0">
+                만든이 : <strong className="text-[#9BE3FA] font-semibold ml-1">syeom</strong>
+              </span>
             </div>
           </div>
 
