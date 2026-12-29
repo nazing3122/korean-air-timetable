@@ -1,0 +1,44 @@
+name: Daily Korean Air Timetable Update
+
+on:
+  schedule:
+    # 매일 한국시간(KST) 새벽 03:00 실행 (UTC 18:00)
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-timetable:
+    name: Fetch ICN API & Update timetable.json
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run timetable updater
+        env:
+          ICN_API_KEY: ${{ secrets.ICN_API_KEY }}
+        run: python scripts/update_timetable.py
+
+      - name: Commit and push if timetable.json changed
+        run: |
+          if git diff --quiet public/data/timetable.json; then
+            echo "No changes detected in public/data/timetable.json. Skipping commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          TODAY_KST=$(TZ='Asia/Seoul' date +'%Y-%m-%d')
+          git add public/data/timetable.json
+          git commit -m "chore(timetable): update Korean Air schedule (${TODAY_KST})"
+          git push

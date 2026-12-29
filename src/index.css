@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   Design System Tokens (Synced with design-system/korean-air-timetable/MASTER.md)
+   Style: Minimalism & Swiss Style + Bento Regional Clusters | Density: 9/10
+   Typography: Noto Sans KR + Fira Code
+   ============================================================================ */
+:root {
+  --color-primary: #00256c;
+  --color-primary-hover: #1e3a8a;
+  --color-on-primary: #ffffff;
+  --color-secondary: #5ac2e7;
+  --color-secondary-strong: #1e8bb5;
+  --color-accent: #ea580c;
+  --color-on-accent: #ffffff;
+  --color-background: #eff6ff;
+  --color-foreground: #0f172a;
+  --color-heading: #1e3a8a;
+  --color-card: #ffffff;
+  --color-card-foreground: #0f172a;
+  --color-muted: #e9eef5;
+  --color-muted-foreground: #475569;
+  --color-border: #bfdbfe;
+  --color-border-subtle: #dbeafe;
+  --color-destructive: #dc2626;
+  --color-ring: #1e3a8a;
+
+  /* Spacing Scale (Density 9/10) */
+  --space-xs: 2px;
+  --space-sm: 4px;
+  --space-md: 8px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+  --space-2xl: 24px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 6px rgba(15, 23, 42, 0.08);
+}
+
+@layer base {
+  html {
+    font-family:
+      'Noto Sans KR',
+      -apple-system,
+      BlinkMacSystemFont,
+      system-ui,
+      sans-serif;
+    font-feature-settings: 'tnum' on, 'lnum' on;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  code,
+  .font-mono {
+    font-family:
+      'Fira Code',
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace;
+  }
+}
+
+.focus-ring {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-1;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #93c5fd transparent;
+}
+
+/* Respect prefers-reduced-motion (MASTER.md Pre-Delivery Checklist) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   Print / Browser PDF Styles (A4 Landscape Regional Cluster Sheet)
+   ============================================================================ */
+@page {
+  size: A4 landscape;
+  margin: 6mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    font-size: 8pt !important;
+    line-height: 1.2 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .region-cluster {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .city-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+  }
+}
