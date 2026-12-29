@@ -565,8 +565,10 @@ def transform_api_items_to_timetable(
         region["id"]: {} for region in REGION_CONFIG
     }
     dynamic_city_names: dict[str, str] = {}
+    all_api_year_months: set[str] = set()
 
-    def extract_operating_months(lower_item: dict[str, Any]) -> list[int]:
+    def extract_operating_year_months(lower_item: dict[str, Any]) -> list[str]:
+        """API의 firstdate~lastdate(YYYYMMDD)에서 실제 운항 연월(YYYY-MM) 목록을 추출합니다."""
         first_date = str(pick_field(lower_item, "firstdate", "startdate") or "").strip()
         last_date = str(pick_field(lower_item, "lastdate", "enddate") or "").strip()
         if (
@@ -575,13 +577,20 @@ def transform_api_items_to_timetable(
             and len(last_date) == 8
             and last_date.isdigit()
         ):
-            start_m = int(first_date[4:6])
-            end_m = int(last_date[4:6])
-            if 1 <= start_m <= 12 and 1 <= end_m <= 12:
-                if start_m <= end_m:
-                    return list(range(start_m, end_m + 1))
-                return list(range(start_m, 13)) + list(range(1, end_m + 1))
-        return list(range(1, 13))
+            sy, sm = int(first_date[:4]), int(first_date[4:6])
+            ey, em = int(last_date[:4]), int(last_date[4:6])
+            if 1 <= sm <= 12 and 1 <= em <= 12 and (sy, sm) <= (ey, em):
+                months_list: list[str] = []
+                y, m = sy, sm
+                while (y, m) <= (ey, em) and len(months_list) < 24:
+                    months_list.append(f"{y:04d}-{m:02d}")
+                    m += 1
+                    if m > 12:
+                        m = 1
+                        y += 1
+                if months_list:
+                    return months_list
+        return [f"{now_kst.year:04d}-{now_kst.month:02d}"]
 
     def ingest(items: list[dict[str, Any]], direction: str) -> None:
         day_aliases: list[tuple[tuple[str, ...], str]] = [
@@ -630,7 +639,9 @@ def transform_api_items_to_timetable(
 
             route = f"ICN-{airport_code}" if direction == "DEP" else f"{airport_code}-ICN"
             key = (route, flight_no)
-            op_months = extract_operating_months(lower_item)
+            op_year_months = extract_operating_year_months(lower_item)
+            op_months = sorted({int(ym.split("-")[1]) for ym in op_year_months})
+            all_api_year_months.update(op_year_months)
 
             # 기존 데이터에 동일한 ICN 시각이 있으면 정밀한 상대 공항 시각을 보존
             prev_flight = prev_index.get(key)
@@ -668,8 +679,12 @@ def transform_api_items_to_timetable(
                 merged_days = [d for d in ALL_DAYS_KO if d in existing_days or d in days]
                 city_bucket[key]["days"] = merged_days
                 city_bucket[key]["is_daily"] = len(merged_days) == 7
-                existing_months = set(city_bucket[key].get("operating_months", range(1, 13)))
-                city_bucket[key]["operating_months"] = sorted(existing_months.union(op_months))
+                existing_ym = set(city_bucket[key].get("operating_year_months", []))
+                merged_ym = sorted(existing_ym.union(op_year_months))
+                city_bucket[key]["operating_year_months"] = merged_ym
+                city_bucket[key]["operating_months"] = sorted(
+                    {int(ym.split("-")[1]) for ym in merged_ym}
+                )
             else:
                 city_bucket[key] = {
                     "route": route,
@@ -681,6 +696,7 @@ def transform_api_items_to_timetable(
                     "is_daily": len(days) == 7,
                     "is_new": is_unmapped_new,
                     "change_note": "신규 취항 노선" if is_unmapped_new else None,
+                    "operating_year_months": op_year_months,
                     "operating_months": op_months,
                 }
 
@@ -728,15 +744,16 @@ def transform_api_items_to_timetable(
                 }
             )
 
-    current_year = now_kst.year
-    available_months = [
-        f"{year}-{m:02d}"
-        for year in (current_year, current_year + 1)
-        for m in range(1, 13)
-    ]
+    current_ym = f"{now_kst.year:04d}-{now_kst.month:02d}"
+    available_months = sorted(all_api_year_months) if all_api_year_months else [current_ym]
+    default_month = (
+        current_ym
+        if current_ym in available_months
+        else next((m for m in available_months if m >= current_ym), available_months[-1])
+    )
     return {
         "updated_at": now_kst.replace(microsecond=0).isoformat(),
-        "default_month": f"{current_year}-{now_kst.month:02d}",
+        "default_month": default_month,
         "available_months": available_months,
         "regions": regions_output,
     }

@@ -20,6 +20,7 @@ export interface Flight {
   is_daily: boolean;
   is_new: boolean;
   change_note: string | null;
+  operating_year_months?: string[];
   operating_months?: number[];
   season_overrides?: Partial<Record<SeasonKey, SeasonOverride>>;
 }

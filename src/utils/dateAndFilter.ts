@@ -55,11 +55,15 @@ export function formatUpdatedTimestamp(isoString: string): string {
 }
 
 export function getDefaultMonth(data: TimetableData): string {
-  if (data.default_month) return data.default_month;
+  const available = getAvailableMonths(data);
+  if (data.default_month && available.includes(data.default_month)) {
+    return data.default_month;
+  }
   const match = data.updated_at.match(/^(\d{4}-\d{2})/);
-  if (match) return match[1];
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  if (match && available.includes(match[1])) {
+    return match[1];
+  }
+  return available[0];
 }
 
 export function getAvailableMonths(data: TimetableData): string[] {
@@ -138,13 +142,21 @@ export function resolveRegionsForMonth(
             const resolvedFlights: Flight[] = [];
 
             for (const flight of city.flights) {
-              if (
-                !ignoreOperatingMonths &&
-                flight.operating_months &&
-                flight.operating_months.length > 0 &&
-                !flight.operating_months.includes(monthNum)
-              ) {
-                continue;
+              if (!ignoreOperatingMonths) {
+                if (
+                  flight.operating_year_months &&
+                  flight.operating_year_months.length > 0
+                ) {
+                  if (!flight.operating_year_months.includes(selectedMonth)) {
+                    continue;
+                  }
+                } else if (
+                  flight.operating_months &&
+                  flight.operating_months.length > 0 &&
+                  !flight.operating_months.includes(monthNum)
+                ) {
+                  continue;
+                }
               }
               resolvedFlights.push(applySeasonOverride(flight));
             }
