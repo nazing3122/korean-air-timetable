@@ -32,6 +32,7 @@ import {
 import type { PdfExportMode } from '../utils/exportVectorPdf';
 import { InstallAppButton } from './InstallAppButton';
 import { KoreanAirLogo } from './KoreanAirLogo';
+import { RegionBadgeArt } from './RegionBadgeArt';
 
 export type BoardViewMode = 'compact' | 'region';
 
@@ -392,12 +393,12 @@ export function HeaderBar({
                   style={isActive ? { backgroundColor: region.color } : undefined}
                 >
                   <span
-                    className="w-2 h-2 rounded-full shrink-0"
-                    style={{
-                      backgroundColor: isActive ? '#ffffff' : region.color,
-                    }}
-                    aria-hidden="true"
-                  />
+                    className={`inline-flex items-center justify-center rounded ${
+                      isActive ? 'bg-white/95 p-[1.5px]' : ''
+                    }`}
+                  >
+                    <RegionBadgeArt regionId={region.id} size="sm" />
+                  </span>
                   <span>{getRegionTabLabel(region)}</span>
                   <span
                     className={`text-[10px] px-1 rounded-full tabular-nums ${

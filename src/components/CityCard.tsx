@@ -1,5 +1,6 @@
 import { AlertCircle, Sparkles } from 'lucide-react';
 import type { CitySchedule, DayOfWeek, Flight } from '../types/timetable';
+import { CountryFlag } from './CountryFlag';
 
 interface CityCardProps {
   city: CitySchedule;
@@ -112,6 +113,10 @@ export function CityCard({
         style={{ borderLeft: `3px solid ${regionColor}` }}
       >
         <div className="flex items-center gap-1.5 min-w-0">
+          <CountryFlag
+            airportCode={city.airport_code}
+            size={compact ? 'sm' : 'md'}
+          />
           <h3
             className={`font-bold text-slate-900 truncate leading-tight ${
               compact ? 'text-[12px]' : 'text-[13.5px]'
