@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-31T15:53:54+09:00",
-  "default_month": "2026-12",
+  "updated_at": "2027-01-01T03:56:36+09:00",
+  "default_month": "2027-01",
   "available_months": [
     "2026-10",
     "2026-11",
@@ -1135,7 +1135,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -1143,8 +1142,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                12
+                3
               ]
             },
             {
@@ -1166,7 +1164,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -1174,8 +1171,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                12
+                3
               ]
             },
             {
@@ -1197,7 +1193,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -1205,8 +1200,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                12
+                3
               ]
             },
             {
@@ -2637,8 +2631,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-11",
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -2646,9 +2638,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                11,
-                12
+                3
               ]
             },
             {
@@ -2840,7 +2830,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -2848,8 +2837,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                12
+                3
               ]
             },
             {
@@ -3150,7 +3138,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -3158,8 +3145,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                12
+                3
               ]
             },
             {
@@ -4691,7 +4677,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -4699,8 +4684,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                12
+                3
               ]
             },
             {
@@ -4846,7 +4830,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -4854,8 +4837,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                12
+                3
               ]
             },
             {
@@ -5262,9 +5244,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-10",
-                "2026-11",
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -5272,10 +5251,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                10,
-                11,
-                12
+                3
               ]
             },
             {
@@ -5297,9 +5273,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-10",
-                "2026-11",
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -5307,10 +5280,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                10,
-                11,
-                12
+                3
               ]
             }
           ]
@@ -8008,8 +7978,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-11",
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -8017,9 +7985,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                11,
-                12
+                3
               ]
             }
           ]
@@ -9640,7 +9606,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -9648,8 +9613,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                12
+                3
               ]
             },
             {
@@ -9830,7 +9794,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -9838,8 +9801,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                12
+                3
               ]
             },
             {
@@ -11188,7 +11150,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -11196,8 +11157,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                12
+                3
               ]
             },
             {
@@ -11219,7 +11179,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -11227,8 +11186,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                12
+                3
               ]
             }
           ]
