@@ -2,18 +2,21 @@ name: Daily Korean Air Timetable Update
 
 on:
   schedule:
-    # 매일 한국시간(KST) 새벽 03:17 실행 (UTC 18:17, 정각 크론 큐 혼잡 회피)
+    # 매일 한국시간(KST) 새벽 03:17 1차 실행 (UTC 18:17, 정각 크론 큐 혼잡 회피)
     - cron: '17 18 * * *'
+    # 백업 슬롯: 03:17 실행이 공공데이터포털 방화벽/장애로 미갱신된 경우에만 KST 05:17 재시도
+    - cron: '17 20 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  update-timetable:
-    name: Fetch ICN API & Update timetable.json
-    runs-on: ubuntu-latest
-
+  update-primary:
+    name: Fetch ICN API (Primary - Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+    outputs:
+      updated: ${{ steps.fetch.outputs.updated }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,11 +27,55 @@ jobs:
           python-version: '3.12'
 
       - name: Run timetable updater
+        id: fetch
+        env:
+          ICN_API_KEY: ${{ secrets.ICN_API_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python scripts/update_timetable.py --skip-if-updated-today
+          else
+            python scripts/update_timetable.py
+          fi
+
+      - name: Commit and push if timetable.json changed
+        if: steps.fetch.outputs.updated == 'true'
+        run: |
+          if git diff --quiet public/data/timetable.json; then
+            echo "No changes detected in public/data/timetable.json. Skipping commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          TODAY_KST=$(TZ='Asia/Seoul' date +'%Y-%m-%d')
+          git add public/data/timetable.json
+          git commit -m "chore(timetable): update Korean Air schedule (${TODAY_KST})"
+          git push
+
+  update-fallback:
+    name: Fetch ICN API (Fallback - Azure Windows Runner)
+    needs: update-primary
+    if: needs.update-primary.outputs.updated != 'true'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run timetable updater (fallback runner)
+        id: fetch
         env:
           ICN_API_KEY: ${{ secrets.ICN_API_KEY }}
         run: python scripts/update_timetable.py
 
       - name: Commit and push if timetable.json changed
+        if: steps.fetch.outputs.updated == 'true'
+        shell: bash
         run: |
           if git diff --quiet public/data/timetable.json; then
             echo "No changes detected in public/data/timetable.json. Skipping commit."

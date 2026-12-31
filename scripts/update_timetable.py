@@ -370,48 +370,55 @@ def parse_api_payload(raw_bytes: bytes) -> list[dict[str, Any]]:
 def fetch_icn_schedules(
     endpoint: str,
     api_key: str,
-    timeout: int = 45,
-    max_retries: int = 4,
+    timeout: int = 25,
+    max_retries: int = 3,
 ) -> list[dict[str, Any]]:
     """지정된 ICN 정기운항 API 엔드포인트에서 모든 페이지의 대한항공 스케줄을 가져옵니다.
-    해외 리전(GitHub Actions)에서 공공데이터포털 호출 시 간헐적 타임아웃에 대비해
-    넉넉한 타임아웃(45초)과 지수 백오프 재시도(최대 4회)를 적용합니다.
+    HTTP 타임아웃 시 HTTPS 폴백 + 재시도를 시도하며, 차단된 러너 IP에서는
+    빠르게 실패해 워크플로우가 다른 러너(Azure 등)로 자동 폴백하도록 합니다.
     """
     all_items: list[dict[str, Any]] = []
     page_no = 1
     num_rows = 1000
 
-    while True:
-        url = build_api_url(endpoint, api_key, page_no=page_no, num_rows=num_rows)
-        req = urllib.request.Request(
-            url,
-            headers={"User-Agent": "KoreanAirTimetableBot/1.0"},
-        )
+    candidate_endpoints = [endpoint]
+    if endpoint.startswith("http://"):
+        candidate_endpoints.append("https://" + endpoint[len("http://"):])
 
+    while True:
         raw_bytes: bytes | None = None
         last_exc: Exception | None = None
-        for attempt in range(1, max_retries + 1):
-            try:
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
-                    raw_bytes = resp.read()
-                break
-            except (urllib.error.URLError, TimeoutError, OSError) as exc:
-                last_exc = exc
-                if attempt < max_retries:
-                    wait_sec = 5 * (2 ** (attempt - 1))
+
+        for ep in candidate_endpoints:
+            url = build_api_url(ep, api_key, page_no=page_no, num_rows=num_rows)
+            req = urllib.request.Request(
+                url,
+                headers={"User-Agent": "KoreanAirTimetableBot/1.0"},
+            )
+            for attempt in range(1, max_retries + 1):
+                try:
+                    with urllib.request.urlopen(req, timeout=timeout) as resp:
+                        raw_bytes = resp.read()
+                    break
+                except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                    last_exc = exc
                     logger.warning(
-                        "API 요청 실패 (page=%d, 시도 %d/%d): %s — %d초 후 재시도...",
+                        "API 요청 실패 (%s, page=%d, 시도 %d/%d): %s",
+                        ep.split("://")[0].upper(),
                         page_no,
                         attempt,
                         max_retries,
                         exc,
-                        wait_sec,
                     )
-                    time.sleep(wait_sec)
-                else:
-                    raise last_exc
+                    if attempt < max_retries:
+                        time.sleep(5 * attempt)
+            if raw_bytes is not None:
+                break
 
-        assert raw_bytes is not None
+        if raw_bytes is None:
+            assert last_exc is not None
+            raise last_exc
+
         batch = parse_api_payload(raw_bytes)
         all_items.extend(batch)
         if len(batch) < num_rows or page_no >= 5:
@@ -941,14 +948,42 @@ def main() -> int:
         action="store_true",
         help="변경 감지(Diff) 로직 셀프 테스트만 실행",
     )
+    parser.add_argument(
+        "--skip-if-updated-today",
+        action="store_true",
+        help="오늘(KST) 이미 timetable.json이 갱신된 경우 API 호출을 생략",
+    )
     args = parser.parse_args()
 
     if args.test_diff:
         return run_diff_self_test()
 
     now_kst = datetime.now(KST)
+    today_kst_str = now_kst.strftime("%Y-%m-%d")
     existing = load_existing_timetable(args.output)
     api_key = os.environ.get("ICN_API_KEY", "").strip()
+
+    def set_gh_output(name: str, value: str) -> None:
+        gh_out = os.environ.get("GITHUB_OUTPUT")
+        if gh_out:
+            try:
+                with open(gh_out, "a", encoding="utf-8") as fp:
+                    fp.write(f"{name}={value}\n")
+            except OSError:
+                pass
+
+    if (
+        args.skip_if_updated_today
+        and existing is not None
+        and str(existing.get("updated_at", "")).startswith(today_kst_str)
+    ):
+        logger.info(
+            "오늘(%s) 이미 갱신 완료된 파일(%s)이므로 API 호출을 건너뜁니다.",
+            today_kst_str,
+            existing.get("updated_at"),
+        )
+        set_gh_output("updated", "true")
+        return 0
 
     if args.sample or not api_key:
         if not api_key:
@@ -978,6 +1013,7 @@ def main() -> int:
         logger.info("수신 완료: 출발 %d건, 도착 %d건", len(departures), len(arrivals))
     except (urllib.error.URLError, TimeoutError, OSError, RuntimeError, json.JSONDecodeError, ET.ParseError) as exc:
         logger.error("API 호출 또는 파싱 실패: %s", exc)
+        set_gh_output("updated", "false")
         if existing is not None:
             logger.warning("기존 timetable.json을 유지하고 정상 종료합니다.")
             return 0
@@ -1005,6 +1041,7 @@ def main() -> int:
     # 스케줄 내용(regions)이 어제와 완전히 동일하면 불필요한 커밋을 피하기 위해
     # updated_at만 갱신할지 여부: 일일 업데이트 시각 반영을 위해 갱신 저장
     write_timetable_atomic(args.output, final_timetable)
+    set_gh_output("updated", "true")
     logger.info(
         "업데이트 완료: %s (권역 %d개, 신규 %d편, 변경 %d편)",
         args.output,
