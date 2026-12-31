@@ -2,8 +2,8 @@ name: Daily Korean Air Timetable Update
 
 on:
   schedule:
-    # 매일 한국시간(KST) 새벽 03:00 실행 (UTC 18:00)
-    - cron: '0 18 * * *'
+    # 매일 한국시간(KST) 새벽 03:17 실행 (UTC 18:17, 정각 크론 큐 혼잡 회피)
+    - cron: '17 18 * * *'
   workflow_dispatch:
 
 permissions:

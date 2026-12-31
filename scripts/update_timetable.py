@@ -18,6 +18,7 @@ import json
 import logging
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -366,8 +367,16 @@ def parse_api_payload(raw_bytes: bytes) -> list[dict[str, Any]]:
     return parsed_items
 
 
-def fetch_icn_schedules(endpoint: str, api_key: str, timeout: int = 20) -> list[dict[str, Any]]:
-    """지정된 ICN 정기운항 API 엔드포인트에서 모든 페이지의 대한항공 스케줄을 가져옵니다."""
+def fetch_icn_schedules(
+    endpoint: str,
+    api_key: str,
+    timeout: int = 45,
+    max_retries: int = 4,
+) -> list[dict[str, Any]]:
+    """지정된 ICN 정기운항 API 엔드포인트에서 모든 페이지의 대한항공 스케줄을 가져옵니다.
+    해외 리전(GitHub Actions)에서 공공데이터포털 호출 시 간헐적 타임아웃에 대비해
+    넉넉한 타임아웃(45초)과 지수 백오프 재시도(최대 4회)를 적용합니다.
+    """
     all_items: list[dict[str, Any]] = []
     page_no = 1
     num_rows = 1000
@@ -378,8 +387,31 @@ def fetch_icn_schedules(endpoint: str, api_key: str, timeout: int = 20) -> list[
             url,
             headers={"User-Agent": "KoreanAirTimetableBot/1.0"},
         )
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw_bytes = resp.read()
+
+        raw_bytes: bytes | None = None
+        last_exc: Exception | None = None
+        for attempt in range(1, max_retries + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    raw_bytes = resp.read()
+                break
+            except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                last_exc = exc
+                if attempt < max_retries:
+                    wait_sec = 5 * (2 ** (attempt - 1))
+                    logger.warning(
+                        "API 요청 실패 (page=%d, 시도 %d/%d): %s — %d초 후 재시도...",
+                        page_no,
+                        attempt,
+                        max_retries,
+                        exc,
+                        wait_sec,
+                    )
+                    time.sleep(wait_sec)
+                else:
+                    raise last_exc
+
+        assert raw_bytes is not None
         batch = parse_api_payload(raw_bytes)
         all_items.extend(batch)
         if len(batch) < num_rows or page_no >= 5:
@@ -944,7 +976,7 @@ def main() -> int:
         departures = fetch_icn_schedules(DEPARTURES_ENDPOINT, api_key)
         arrivals = fetch_icn_schedules(ARRIVALS_ENDPOINT, api_key)
         logger.info("수신 완료: 출발 %d건, 도착 %d건", len(departures), len(arrivals))
-    except (urllib.error.URLError, TimeoutError, RuntimeError, json.JSONDecodeError, ET.ParseError) as exc:
+    except (urllib.error.URLError, TimeoutError, OSError, RuntimeError, json.JSONDecodeError, ET.ParseError) as exc:
         logger.error("API 호출 또는 파싱 실패: %s", exc)
         if existing is not None:
             logger.warning("기존 timetable.json을 유지하고 정상 종료합니다.")
