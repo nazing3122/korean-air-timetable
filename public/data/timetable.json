@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T03:56:36+09:00",
+  "updated_at": "2027-01-02T03:57:36+09:00",
   "default_month": "2027-01",
   "available_months": [
     "2026-10",
@@ -2041,8 +2041,8 @@
             {
               "route": "YVR-ICN",
               "flight_no": "KE076",
-              "dep_time": "02:00",
-              "arr_time": "04:55",
+              "dep_time": "01:40",
+              "arr_time": "04:35",
               "day_offset": 1,
               "days": [
                 "월",
@@ -2055,11 +2055,8 @@
               ],
               "is_daily": true,
               "is_new": false,
-              "change_note": null,
+              "change_note": "출발시각 변경 (02:00 → 01:40) / 도착시각 변경 (04:55+1 → 04:35+1)",
               "operating_year_months": [
-                "2026-10",
-                "2026-11",
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -2067,10 +2064,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                10,
-                11,
-                12
+                3
               ]
             },
             {
@@ -2660,8 +2654,6 @@
               "is_new": false,
               "change_note": null,
               "operating_year_months": [
-                "2026-11",
-                "2026-12",
                 "2027-01",
                 "2027-02",
                 "2027-03"
@@ -2669,9 +2661,7 @@
               "operating_months": [
                 1,
                 2,
-                3,
-                11,
-                12
+                3
               ]
             }
           ]
